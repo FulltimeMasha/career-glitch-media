@@ -1,0 +1,197 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IS;src:url(../fonts/InstrumentSerif-Italic.ttf);font-style:italic}
+@font-face{font-family:ISR;src:url(../fonts/InstrumentSerif-Regular.ttf)}
+@font-face{font-family:IT;src:url(../fonts/InterTight.ttf)}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}
+svg{display:block}
+.intro{font-family:IS;font-style:italic;fill:#FAF6EC}
+</style></head><body>
+<svg id="s" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0909"/><stop offset="1" stop-color="#16110d"/></linearGradient>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121826"/><stop offset="1" stop-color="#2b2230"/></linearGradient>
+  <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1e15"/><stop offset="1" stop-color="#120c08"/></linearGradient>
+  <radialGradient id="pool" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".55"/><stop offset=".45" stop-color="#e8a35a" stop-opacity=".18"/><stop offset="1" stop-color="#e8a35a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="room" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffb866" stop-opacity=".16"/><stop offset="1" stop-color="#ffb866" stop-opacity="0"/></radialGradient>
+  <radialGradient id="flame" cx="0.5" cy="0.6" r="0.5"><stop offset="0" stop-color="#fff3cf"/><stop offset=".5" stop-color="#ffc062"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="screen" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".22"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0a45c"/><stop offset="1" stop-color="#9a5a26"/></linearGradient>
+  <linearGradient id="sweater" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9dcc6"/><stop offset="1" stop-color="#8a7c68"/></linearGradient>
+  <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2d9a2"/><stop offset="1" stop-color="#b68c4e"/></linearGradient>
+  <filter id="bokeh"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="2.2"/></filter>
+  <filter id="sceneblur"><feGaussianBlur id="sb" stdDeviation="0"/></filter>
+  <radialGradient id="vig" cx="0.5" cy="0.5" r="0.75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
+  <clipPath id="win"><rect x="1120" y="110" width="660" height="520"/></clipPath>
+</defs>
+
+<g id="scene" filter="url(#sceneblur)">
+  <rect width="1920" height="1080" fill="url(#wall)"/>
+  <!-- window -->
+  <g clip-path="url(#win)">
+    <rect x="1120" y="110" width="660" height="520" fill="url(#sky)"/>
+    <g id="bokehs" filter="url(#bokeh)" opacity=".85"></g>
+    <rect x="1120" y="470" width="660" height="160" fill="#0c0a0c" opacity=".55"/>
+    <g id="rain" stroke="#b9c7dd" stroke-width="1.6" opacity=".35"></g>
+  </g>
+  <rect x="1120" y="110" width="660" height="520" fill="none" stroke="#1b1410" stroke-width="22"/>
+  <line x1="1450" y1="110" x2="1450" y2="630" stroke="#1b1410" stroke-width="14"/>
+  <line x1="1120" y1="370" x2="1780" y2="370" stroke="#1b1410" stroke-width="12"/>
+  <!-- warm room light -->
+  <ellipse id="roomglow" cx="660" cy="520" rx="900" ry="600" fill="url(#room)"/>
+  <!-- plant -->
+  <g fill="#1d2a17" opacity=".95">
+    <rect x="170" y="560" width="120" height="150" rx="10" fill="#1a1412"/>
+    <path d="M230 560 C150 470 90 430 60 330 C140 360 200 430 232 540Z"/>
+    <path d="M232 560 C250 430 320 380 400 330 C380 430 320 500 240 565Z" fill="#26361d"/>
+    <path d="M228 560 C200 450 210 360 250 250 C290 360 270 460 236 560Z" fill="#2c3f21"/>
+    <path d="M230 560 C160 520 110 520 40 470 C120 450 190 480 232 548Z" fill="#203019"/>
+  </g>
+  <!-- desk -->
+  <polygon points="0,700 1500,700 1560,760 0,760" fill="#3a2819"/>
+  <rect x="0" y="760" width="1560" height="320" fill="url(#desk)"/>
+  <ellipse id="pool1" cx="700" cy="715" rx="520" ry="120" fill="url(#pool)"/>
+  <!-- candle -->
+  <rect x="405" y="640" width="46" height="62" rx="6" fill="#efe4cf"/>
+  <ellipse id="flamee" cx="428" cy="622" rx="9" ry="20" fill="url(#flame)"/>
+  <ellipse id="candleglow" cx="428" cy="625" rx="90" ry="90" fill="url(#room)" opacity=".9"/>
+  <!-- mug + steam -->
+  <path d="M520 640 h70 v52 a12 12 0 0 1 -12 12 h-46 a12 12 0 0 1 -12 -12z" fill="#f1e6d2"/>
+  <path d="M590 652 a16 16 0 0 1 0 32" fill="none" stroke="#f1e6d2" stroke-width="7"/>
+  <g id="steam" fill="none" stroke="#f6eee0" stroke-width="5" stroke-linecap="round" opacity=".25" filter="url(#soft)"></g>
+  <!-- notebook -->
+  <polygon points="300,700 380,686 470,700 390,712" fill="#5a3a26"/>
+  <!-- lamp -->
+  <ellipse cx="640" cy="700" rx="60" ry="10" fill="#a07a3e"/>
+  <rect x="633" y="430" width="10" height="270" fill="#b48a45"/>
+  <line x1="638" y1="430" x2="790" y2="330" stroke="#b48a45" stroke-width="10" stroke-linecap="round"/>
+  <path d="M760 312 L860 330 L880 380 L740 360 Z" fill="#c69a52"/>
+  <ellipse id="bulb" cx="810" cy="372" rx="60" ry="10" fill="#fff0c8" opacity=".95"/>
+  <!-- laptop (side) -->
+  <polygon points="860,698 1110,698 1120,706 850,706" fill="#9fa3a8"/>
+  <polygon points="868,698 900,500 916,502 886,698" fill="#6d7278"/>
+  <ellipse id="scr" cx="960" cy="600" rx="190" ry="160" fill="url(#screen)"/>
+  <!-- chair -->
+  <path d="M1360 470 q90 -10 110 60 l-20 330 h-40 l10 -300 q-10 -50 -70 -50z" fill="#120d0b"/>
+  <!-- woman -->
+  <g id="woman">
+    <path d="M1200 700 C1180 610 1200 520 1270 500 C1350 480 1400 540 1400 610 L1405 760 L1190 760 Z" fill="url(#sweater)"/>
+    <path d="M1235 560 C1180 600 1130 650 1090 688 L1110 700 C1160 670 1220 640 1265 600Z" fill="#d9ccb5"/>
+    <g id="hands"><ellipse cx="1085" cy="694" rx="22" ry="9" fill="#e7b99a"/><rect x="1110" y="686" width="14" height="10" rx="3" fill="#d4af37"/></g>
+    <rect x="1262" y="440" width="34" height="70" fill="#e2b393"/>
+    <g id="head">
+      <ellipse cx="1270" cy="400" rx="58" ry="66" fill="#e7bb9c"/>
+      <path d="M1215 395 C1205 330 1265 300 1320 330 C1345 350 1340 420 1320 460 C1300 420 1290 380 1260 370 C1240 365 1225 380 1215 395Z" fill="url(#hair)"/>
+      <circle cx="1325" cy="322" r="34" fill="url(#hair)"/>
+      <path d="M1218 410 l-10 18 l14 4" fill="none" stroke="#c99476" stroke-width="3"/>
+      <circle cx="1303" cy="420" r="5" fill="#f5f5f5"/>
+    </g>
+  </g>
+  <!-- dog bed + dog -->
+  <ellipse cx="1660" cy="985" rx="230" ry="70" fill="#d9ccb6"/>
+  <ellipse cx="1660" cy="970" rx="190" ry="50" fill="#bfb19a"/>
+  <g id="dog">
+    <ellipse id="dogbody" cx="1665" cy="935" rx="150" ry="62" fill="url(#fur)"/>
+    <path d="M1540 940 C1560 980 1620 1000 1700 995 C1640 985 1585 965 1555 930Z" fill="#f4ece0"/>
+    <path d="M1790 905 C1840 930 1830 985 1770 990 C1800 970 1800 935 1780 915Z" fill="#c98a45"/>
+    <g id="doghead">
+      <ellipse cx="1535" cy="935" rx="58" ry="44" fill="url(#fur)"/>
+      <path d="M1535 893 C1528 920 1522 950 1500 968 C1530 975 1560 965 1560 940 C1556 925 1545 905 1535 893Z" fill="#f4ece0"/>
+      <ellipse cx="1490" cy="958" rx="22" ry="15" fill="#f4ece0"/>
+      <ellipse cx="1474" cy="955" rx="7" ry="5" fill="#2a1a12"/>
+      <path d="M1562 900 C1585 880 1600 895 1590 930Z" fill="#8f5222"/>
+      <path d="M1515 930 q10 6 20 0" fill="none" stroke="#3a2418" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </g>
+  <rect width="1920" height="1080" fill="url(#vig)"/>
+</g>
+
+<rect id="dim" width="1920" height="1080" fill="#000" opacity="0"/>
+
+<!-- intro text -->
+<g id="introtxt" class="intro">
+  <text id="l0" x="330" y="420" font-size="74" font-family="ISR" font-style="normal"></text>
+  <text id="l1" x="335" y="520" font-size="54"></text>
+  <text id="l2" x="335" y="610" font-size="48"></text>
+  <text id="l3" x="335" y="690" font-size="48"></text>
+  <text id="l4" x="335" y="770" font-size="48"></text>
+</g>
+<!-- countdown ring -->
+<g id="ring" opacity="0">
+  <circle cx="960" cy="540" r="150" fill="none" stroke="#FAF6EC" stroke-opacity=".15" stroke-width="10"/>
+  <circle id="arc" cx="960" cy="540" r="150" fill="none" stroke="#E9C98B" stroke-width="10" stroke-linecap="round" transform="rotate(-90 960 540)" stroke-dasharray="942.5" stroke-dashoffset="0"/>
+  <text id="ringnum" x="960" y="585" text-anchor="middle" font-family="IT" font-weight="300" font-size="130" fill="#FAF6EC">03</text>
+</g>
+<!-- timer -->
+<text id="timer" x="70" y="110" font-family="IT" font-weight="700" font-size="64" fill="#FAF6EC" opacity="0">50:00</text>
+<text id="brand" x="1850" y="1030" text-anchor="end" font-family="IS" font-style="italic" font-size="34" fill="#FAF6EC" opacity="0">work with Mila</text>
+</svg>
+<script>
+const $=id=>document.getElementById(id);
+const QP=new URLSearchParams(location.search);
+window.WEATHER=QP.get('w')||'rain'; const HOURS=QP.get('h')||'1';
+// static bokeh + rain seeds
+let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const bk=$('bokehs'); const cols=['#ffcf8a','#ffb36b','#9fb8ff','#ffe2b0','#ff9f7a'];
+const bokehs=[];
+for(let i=0;i<46;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+ const b={x:1120+rnd()*660,y:380+rnd()*240,r:6+rnd()*16,c:cols[Math.floor(rnd()*5)],p:rnd()*6};
+ c.setAttribute('cx',b.x);c.setAttribute('cy',b.y);c.setAttribute('r',b.r);c.setAttribute('fill',b.c);bk.appendChild(c);b.el=c;bokehs.push(b);}
+const rain=$('rain');
+if(WEATHER==='clear'){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('fill','#fff7e0');
+ for(let i=0;i<40;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',1130+rnd()*640);c.setAttribute('cy',120+rnd()*230);c.setAttribute('r',.8+rnd()*1.6);c.setAttribute('opacity',.4+rnd()*.6);g.appendChild(c);}
+ rain.parentNode.insertBefore(g,rain);} const drops=[];
+for(let i=0;i<90;i++){const l=document.createElementNS('http://www.w3.org/2000/svg','line');rain.appendChild(l);drops.push({x:1120+rnd()*700,y:rnd()*600,v:900+rnd()*500,len:18+rnd()*22,el:l});}
+const steam=$('steam'); const st=[];
+for(let i=0;i<3;i++){const p=document.createElementNS('http://www.w3.org/2000/svg','path');steam.appendChild(p);st.push(p);}
+const LINES=["Welcome.",HOURS+"-Hour Hyperfocus Session","⏱  Pomodoro 50 min focus / 10 min rest","☕  Get comfortable.","🎧  Turn on sound."];
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+// TIMELINE for the sample: intro 0-7, countdown 7-10, work 10-20
+window.MODE='intro';
+window.render=function(t){
+  // ambient
+  const flick=1+0.06*Math.sin(t*13)+0.04*Math.sin(t*29.3);
+  $('flamee').setAttribute('ry',20*flick);$('candleglow').setAttribute('opacity',.75+.2*Math.sin(t*9));
+  $('pool1').setAttribute('opacity',.95+.05*Math.sin(t*2));
+  bokehs.forEach(b=>b.el.setAttribute('opacity',.55+.35*Math.sin(t*.7+b.p)));
+  if(WEATHER==='rain'){$('rain').style.display='';$('rain').setAttribute('stroke-width','1.6');$('rain').setAttribute('opacity','.35');
+    drops.forEach(d=>{let y=(d.y+d.v*t*.35)%640+100;d.el.setAttribute('x1',d.x-y*.05);d.el.setAttribute('y1',y);d.el.setAttribute('x2',d.x-y*.05-3);d.el.setAttribute('y2',y+d.len);});}
+  else if(WEATHER==='snow'){$('rain').style.display='';$('rain').setAttribute('stroke','#f4f1ea');$('rain').setAttribute('stroke-width','5');$('rain').setAttribute('stroke-linecap','round');$('rain').setAttribute('opacity','.75');
+    drops.forEach((d,i)=>{let y=(d.y+d.v*t*.045)%560+100;let x=d.x+14*Math.sin(t*.6+i);d.el.setAttribute('x1',x);d.el.setAttribute('y1',y);d.el.setAttribute('x2',x+.1);d.el.setAttribute('y2',y+.1);});}
+  else {$('rain').style.display='none';}
+  st.forEach((p,i)=>{const ph=(t*.35+i/3)%1;const y0=630-ph*140;const x0=548+i*14;const w=12*Math.sin(t*1.5+i);
+    p.setAttribute('d',`M${x0} ${y0+40} C${x0+w} ${y0+25} ${x0-w} ${y0+12} ${x0} ${y0}`);p.setAttribute('opacity',.35*Math.sin(Math.PI*ph));});
+  // dog breathing
+  const br=1+0.025*Math.sin(t*2*Math.PI/3.4);
+  $('dogbody').setAttribute('ry',62*br);$('dogbody').setAttribute('rx',150*(1+(br-1)*.4));
+  // typing hands
+  const ty=(Math.sin(t*22)+Math.sin(t*31))*1.6;
+  $('hands').setAttribute('transform',`translate(${ty*.5},${Math.abs(ty)*-.6})`);
+  $('head').setAttribute('transform',`rotate(${0.8*Math.sin(t*.5)} 1270 440)`);
+  // phases
+  const intro=t<7, cd=t>=7&&t<10, work=t>=10;
+  $('sb').setAttribute('stdDeviation', intro?14:cd?8*(1-ease((t-7)/3)):0);
+  $('dim').setAttribute('opacity', intro?.45:cd?.45*(1-ease((t-7)/3)):0);
+  // typewriter
+  const starts=[0.4,1.5,2.7,4.1,5.2]; const cps=22;
+  LINES.forEach((s,i)=>{const n=Math.max(0,Math.floor((t-starts[i])*cps));$('l'+i).textContent=s.slice(0,Math.min(n,s.length));});
+  $('introtxt').setAttribute('opacity', t<6.4?1:Math.max(0,1-(t-6.4)/0.6));
+  // ring
+  if(cd){const k=t-7;const n=3-Math.floor(k);const f=k%1;$('ring').setAttribute('opacity',Math.min(1,k*3, (3-k)*3));
+    $('ringnum').textContent='0'+Math.max(1,n);$('arc').setAttribute('stroke-dashoffset',942.5*f);}
+  else $('ring').setAttribute('opacity',0);
+  // timer
+  if(work){const left=Math.max(0,3000-Math.floor(t-10));const m=String(Math.floor(left/60)).padStart(2,'0'),s=String(left%60).padStart(2,'0');
+    $('timer').textContent=m+':'+s;$('timer').setAttribute('opacity',Math.min(1,(t-10)*2));$('brand').setAttribute('opacity',.55*Math.min(1,(t-10)));}
+  else {$('timer').setAttribute('opacity',0);$('brand').setAttribute('opacity',0);}
+  $('timer').setAttribute('opacity',0);
+  if(MODE!=='intro'){ $('sb').setAttribute('stdDeviation',0);$('dim').setAttribute('opacity',0);
+    $('introtxt').setAttribute('opacity',0);$('ring').setAttribute('opacity',0);$('brand').setAttribute('opacity',.55);}
+  $('woman').style.display = MODE==='break'?'none':'';
+  $('scr').style.display = MODE==='break'?'none':'';
+  if(MODE==='break'){ $('dim').setAttribute('opacity',.35); }
+};
+render(0);
+</script></body></html>
