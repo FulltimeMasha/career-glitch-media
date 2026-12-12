@@ -7,7 +7,7 @@ Run every Monday. Produce the 7 Shorts (Mon–Sun) and 2 long videos (Wed, Sat) 
 - Shorts: 3 min (≤ 180 s, YouTube Shorts limit), 1080×1920, all text/HUD inside x 35–980, y 220–1470. Publish **16:00** daily.
 - Long: 5–10 min, 1920×1080 (use the 16:9 wrapper `horiz_patch.js`). Publish **Wed and Sat 10:00**.
 - `youtubeData`: `madeForKids: true`, `category: "EDUCATION"`, `type: "short"` or `"video"`, title ≤ 100 chars, 5 tags; `autoPublish: true`, `draft: false`.
-- Public media URL: `https://raw.githubusercontent.com/FulltimeMasha/career-glitch-media/main/blub-a-dub/media/<file>.mp4`. Shorts cover via `videoCoverMilliseconds` (first frame has the hook text) — not a custom image.
+- Public media URL: `https://raw.githubusercontent.com/FulltimeMasha/career-glitch-media/main/blub-a-dub/media/<file>.mp4`. COVERS ARE MANDATORY for every video (Masha's rule): Shorts get a drawn vertical cover 1080×1920 (`covers/<id>-<slug>.jpg`, text inside the safe zone), long videos get two 1280×720 thumbnails A/B (`covers/<id>-<slug>-a.jpg`, `-b.jpg`). Draw them in code like `renderCover`/`renderThumb` in scene.html and `pipeline/trailer_cover.js`: big 2-line hook text with dark outline, pink pill with the promise, the hero big + friends, sparkles. Pass the cover to Metricool as `videoThumbnailUrl` (raw GitHub URL; for long videos use variant A). If Metricool rejects the thumbnail (channel not verified), schedule without it, use `videoCoverMilliseconds` for Shorts, and mention it in the report — the covers still go to `covers/`.
 - Voice: ElevenLabs voice **Masharu** (voice_id `RZXROvrfFQt0j63LUcjI`), model `eleven_v4`, emotion tags, ONE take, English. Use the returned word timestamps to sync mouths, counts and cues.
 - Music & SFX: Epidemic Sound connector (playful children's music, no vocals, a different track per video; bubble pop, cartoon whoosh, magic shimmer). Music ~0.13 under voice, ~0.3 in gaps. Countdown beeps: `beep.wav` (3-2-1), `go.wav`, rest chimes `chime.wav`. Final loudness −14 LUFS (`loudnorm=I=-14:TP=-1.5:LRA=11`).
 - No medical claims ("eye break", never "improves vision"). Never mention a stat you can't source.
@@ -26,7 +26,7 @@ Run every Monday. Produce the 7 Shorts (Mon–Sun) and 2 long videos (Wed, Sat) 
 3. Write `ep-<id>.html` = scene.html + new episode code (reuse characters and helpers; the episode code sets `window.renderFrame`). Long videos: append `horiz_patch.js`.
 4. Check 8–12 frames with `--sheet` (safe zone, nothing overlapping, faces visible), fix, then render.
 5. Mix voice + music + SFX with ffmpeg, mux, loudnorm. Verify duration (Shorts ≤ 180 s).
-6. Save to `media/<id>-<slug>.mp4` (ids: `s002…` Shorts, `l001…` long). Long videos also get a 1280×720 thumbnail in `covers/`.
+6. Save to `media/<id>-<slug>.mp4` (ids: `s002…` Shorts, `l001…` long). Then draw its covers (see Settings: covers are mandatory) and save them to `covers/`.
 
 ## After the week is built
 - `git add blub-a-dub && git commit && git push` (push with `-c push.negotiate=true`).
