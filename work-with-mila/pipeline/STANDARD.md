@@ -83,6 +83,6 @@ YouTube tags: work with me, study with me, deep work, pomodoro 50/10, focus musi
 youtubeData: type video, privacy public, madeForKids false, category EDUCATION, isAiGeneratedContent false (hand-coded animation, human-composed music).
 
 ## Hosting
-Files go to branch `mila-media` of FulltimeMasha/career-glitch-media (orphan branch, force-pushed each run, holding only videos not yet published) →
+Files go to branch `mila-media` of FulltimeMasha/career-glitch-media (orphan branch, force-pushed). Metricool copies media to its own storage at scheduling time, so right after createScheduledPost succeeds force-push the branch back to a single README-only orphan commit →
 `https://raw.githubusercontent.com/FulltimeMasha/career-glitch-media/mila-media/<date>/video.mp4` and `.../thumb.jpg`.
 Never touch `main` history. Pipeline code lives in `main:work-with-mila/pipeline/`. Log every scheduled video in `main:work-with-mila/log.md` (date, title, hook #, word, weather, track ids).
