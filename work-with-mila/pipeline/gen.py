@@ -16,6 +16,7 @@ ap.add_argument('--out', required=True); ap.add_argument('--hours', type=int, de
 ap.add_argument('--weather', default='rain'); ap.add_argument('--word', default='HYPERFOCUS')
 ap.add_argument('--music', required=True); ap.add_argument('--sfx', required=True)
 ap.add_argument('--city', default='chicago'); ap.add_argument('--sweater', default='cream')
+ap.add_argument('--audio', default=None); ap.add_argument('--short-text', default=None)
 ap.add_argument('--fonts', default=None); ap.add_argument('--crf', type=int, default=35)
 a = ap.parse_args()
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -153,43 +154,59 @@ t = np.arange(int(2.5*SR))/SR
 wav_write(f'{W}/chime.wav', (np.sin(2*np.pi*1318.5*t)+.5*np.sin(2*np.pi*659.25*t)+.25*np.sin(2*np.pi*2637*t))*np.exp(-2.2*t)*np.clip(t*300, 0, 1)*.35)
 t = np.arange(int(1.3*SR))/SR
 wav_write(f'{W}/beep.wav', (np.sin(2*np.pi*988*t)+.2*np.sin(2*np.pi*1976*t))*np.clip(t*60, 0, 1)*np.clip((1.1-t)*8, 0, 1)*.32)
-tracks = sorted(glob.glob(os.path.join(a.music, '*.mp3')))
-rng.shuffle(tracks)
-need_music = 3000*N + 60
-lst = []; tot = 0
-while tot < need_music:
-    for tr in tracks:
-        lst.append(tr); tot += float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', tr]))
-        if tot >= need_music: break
-open(f'{W}/playlist.txt', 'w').write(''.join(f"file '{x}'\n" for x in lst))
-sh(f'ffmpeg -y -loglevel error -f concat -safe 0 -i {W}/playlist.txt -ar {SR} -ac 2 {W}/music_all.wav')
-amb = f"{a.sfx}/rain.mp3" if a.weather == 'rain' else None
-parts = []
-for idx, ((k, d), s0) in enumerate(zip(segs, starts)):
-    pth = f'{W}/a_{idx}.wav'
-    if k == 'intro': shutil.copy(f'{W}/a_intro.wav', pth)
-    elif k == 'work':
-        mo = sum(1 for kk, _ in segs[:idx] if kk == 'work')*3000
-        base = (f"[0:a]atrim={mo}:{mo+3000},asetpts=N/SR/TB,volume=0.8,afade=t=in:d=3,afade=t=out:st=2994:d=6[m]")
-        if amb:
-            sh(f'ffmpeg -y -loglevel error -i {W}/music_all.wav -stream_loop -1 -i {amb} -filter_complex "{base};[1:a]aresample={SR},aformat=channel_layouts=stereo,atrim=0:3000,asetpts=N/SR/TB,volume=0.05[r];[m][r]amix=inputs=2:normalize=0" {pth}')
+if a.audio:
+    sh(f'ffmpeg -y -loglevel error -i {W}/a_intro.wav -ss 10 -i {a.audio} -filter_complex "[0:a]aresample=44100,aformat=channel_layouts=stereo[x];[1:a]aresample=44100,aformat=channel_layouts=stereo[y];[x][y]concat=n=2:v=0:a=1" -c:a aac -b:a 96k {W}/final_audio.m4a')
+else:
+    tracks = sorted(glob.glob(os.path.join(a.music, '*.mp3')))
+    rng.shuffle(tracks)
+    need_music = 3000*N + 60
+    lst = []; tot = 0
+    while tot < need_music:
+        for tr in tracks:
+            lst.append(tr); tot += float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', tr]))
+            if tot >= need_music: break
+    open(f'{W}/playlist.txt', 'w').write(''.join(f"file '{x}'\n" for x in lst))
+    sh(f'ffmpeg -y -loglevel error -f concat -safe 0 -i {W}/playlist.txt -ar {SR} -ac 2 {W}/music_all.wav')
+    amb = f"{a.sfx}/rain.mp3" if a.weather == 'rain' else None
+    parts = []
+    for idx, ((k, d), s0) in enumerate(zip(segs, starts)):
+        pth = f'{W}/a_{idx}.wav'
+        if k == 'intro': shutil.copy(f'{W}/a_intro.wav', pth)
+        elif k == 'work':
+            mo = sum(1 for kk, _ in segs[:idx] if kk == 'work')*3000
+            base = (f"[0:a]atrim={mo}:{mo+3000},asetpts=N/SR/TB,volume=0.8,afade=t=in:d=3,afade=t=out:st=2994:d=6[m]")
+            if amb:
+                sh(f'ffmpeg -y -loglevel error -i {W}/music_all.wav -stream_loop -1 -i {amb} -filter_complex "{base};[1:a]aresample={SR},aformat=channel_layouts=stereo,atrim=0:3000,asetpts=N/SR/TB,volume=0.05[r];[m][r]amix=inputs=2:normalize=0" {pth}')
+            else:
+                sh(f'ffmpeg -y -loglevel error -i {W}/music_all.wav -filter_complex "{base}" -map "[m]" {pth}')
         else:
-            sh(f'ffmpeg -y -loglevel error -i {W}/music_all.wav -filter_complex "{base}" -map "[m]" {pth}')
-    else:
-        sh(f'ffmpeg -y -loglevel error -stream_loop -1 -i {a.sfx}/birds.mp3 -af "aresample={SR},aformat=channel_layouts=stereo,atrim=0:{d},asetpts=N/SR/TB,volume=0.7,afade=t=in:d=3,afade=t=out:st={max(0,d-5)}:d=5" {pth}')
-    parts.append(pth)
-ins = ' '.join(f'-i {x}' for x in parts)
-sh(f'ffmpeg -y -loglevel error {ins} -filter_complex "concat=n={len(parts)}:v=0:a=1" {W}/bed.wav')
-# signals: chime at each work start, beep at each work end
-fx = []
-for (k, d), s0 in zip(segs, starts):
-    if k == 'work': fx += [('chime', s0), ('beep', s0+3000)]
-fins = ' '.join(f'-i {W}/{nm}.wav' for nm, _ in fx)
-dl = ';'.join(f'[{i+1}]adelay={int(t0*1000)}|{int(t0*1000)}[f{i}]' for i, (_, t0) in enumerate(fx))
-mix = '[0]' + ''.join(f'[f{i}]' for i in range(len(fx)))
-sh(f'ffmpeg -y -loglevel error -i {W}/bed.wav {fins} -filter_complex "{dl};{mix}amix=inputs={len(fx)+1}:normalize=0:duration=first[o]" -map "[o]" -c:a aac -b:a 96k {W}/final_audio.m4a')
+            sh(f'ffmpeg -y -loglevel error -stream_loop -1 -i {a.sfx}/birds.mp3 -af "aresample={SR},aformat=channel_layouts=stereo,atrim=0:{d},asetpts=N/SR/TB,volume=0.7,afade=t=in:d=3,afade=t=out:st={max(0,d-5)}:d=5" {pth}')
+        parts.append(pth)
+    ins = ' '.join(f'-i {x}' for x in parts)
+    sh(f'ffmpeg -y -loglevel error {ins} -filter_complex "concat=n={len(parts)}:v=0:a=1" {W}/bed.wav')
+    # signals: chime at each work start, beep at each work end
+    fx = []
+    for (k, d), s0 in zip(segs, starts):
+        if k == 'work': fx += [('chime', s0), ('beep', s0+3000)]
+    fins = ' '.join(f'-i {W}/{nm}.wav' for nm, _ in fx)
+    dl = ';'.join(f'[{i+1}]adelay={int(t0*1000)}|{int(t0*1000)}[f{i}]' for i, (_, t0) in enumerate(fx))
+    mix = '[0]' + ''.join(f'[f{i}]' for i in range(len(fx)))
+    sh(f'ffmpeg -y -loglevel error -i {W}/bed.wav {fins} -filter_complex "{dl};{mix}amix=inputs={len(fx)+1}:normalize=0:duration=first[o]" -map "[o]" -c:a aac -b:a 96k {W}/final_audio.m4a')
 
 # ---------- 5. mux ----------
 sh(f'cd {W} && ffmpeg -y -loglevel error -f concat -safe 0 -i vlist.txt -i final_audio.m4a -map 0:v -map 1:a -c copy -shortest -movflags +faststart {OUT}/video.mp4')
 size = os.path.getsize(f'{OUT}/video.mp4')
 print(f'DONE video.mp4 {size/1e6:.1f} MB, {TOTAL}s')
+
+# ---------- 6. vertical Short (30 s) ----------
+if a.short_text:
+    lines = a.short_text.split('|')
+    sf = os.path.join(W, 'fonts', 'InstrumentSerif-Italic.ttf')
+    dt = []
+    for i, ln in enumerate(lines):
+        safe = ln.replace("'", "\u2019").replace(':', '\\:')
+        dt.append(f"drawtext=fontfile={sf}:fontsize=76:fontcolor=0xFAF6EC:shadowcolor=0x000000@0.6:shadowx=0:shadowy=3:x=(w-tw)/2:y={330+i*92}:alpha='min(1,max(0,(t-{0.4+i*0.5})*2))':text='{safe}'")
+    dt.append(f"drawtext=fontfile={sf}:fontsize=44:fontcolor=0xF2C4CE:x=(w-tw)/2:y=1400:text='full session on the channel'")
+    vf = 'scale=-2:1920,crop=1080:1920:(iw-1080)*0.8:0,' + ','.join(dt)
+    sh(f'ffmpeg -y -loglevel error -stream_loop -1 -i {W}/loop_work.mp4 -ss 60 -t 30 -i {W}/final_audio.m4a -t 30 -vf "{vf}" -c:v libx264 -preset slow -crf 22 -pix_fmt yuv420p -r {FPS} -af "afade=t=in:d=1,afade=t=out:st=28:d=2" -c:a aac -b:a 128k -shortest -movflags +faststart {OUT}/short.mp4')
+    print('DONE short.mp4')

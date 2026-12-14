@@ -95,3 +95,10 @@ youtubeData: type video, privacy public, madeForKids false, category EDUCATION, 
 Files go to branch `mila-media` of FulltimeMasha/career-glitch-media (orphan branch, force-pushed). Metricool copies media to its own storage at scheduling time, so right after createScheduledPost succeeds force-push the branch back to a single README-only orphan commit →
 `https://raw.githubusercontent.com/FulltimeMasha/career-glitch-media/mila-media/<date>/video.mp4` and `.../thumb.jpg`.
 Never touch `main` history. Pipeline code lives in `main:work-with-mila/pipeline/`. Log every scheduled video in `main:work-with-mila/log.md` (date, title, hook #, word, city, weather, sweater, track titles, Metricool id).
+
+## Daily Short (YouTube Shorts, same brand)
+- gen.py makes `short.mp4` (1080×1920, 30 s, crop on Mila + window + dog, music from the focus session) when `--short-text "line 1|line 2"` is given. Text: Instrument Serif italic, cream, top area inside the 9:16 safe zone; pink line "full session on the channel" lower.
+- Short text = POV / mood line about the city and locking in, 2 short lines, e.g. "POV: it's 2 AM in Chicago|and you finally lock in", "Miami is out partying.|You're finally working.", "Rainy night in Seattle.|One task. One hour.". No lines aimed at the viewer like "this is you".
+- Publish the Short the same day at 18:40 America/New_York (evening scroll), youtubeData type "short", madeForKids false, category EDUCATION.
+- Short title (<70 chars): "<POV line> 🌙 | Work With Mila" ; text: one line + "Full 1-hour Pomodoro session on the channel." + the 5 hashtags.
+- Host short.mp4 next to video.mp4 in the same mila-media folder.
