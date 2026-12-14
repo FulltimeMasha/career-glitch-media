@@ -23,7 +23,7 @@ Each video = a new US city seen through Mila's window + weather + sweater colour
 - Intro: blurred scene, typewriter lines with real MacBook typing sound, 3-2-1 gold ring, chime.
 - Focus: timer top-left (Inter Display Bold, cream), lo-fi music + very quiet rain (rain weather only).
 - Break: Mila gone, dog stays, big centered timer, last 10 s pink, forest birds only, no music.
-- Beep at end of every focus session. crf 35 → 1 h file ≈ 90 MB (must be < 95 MB; if bigger re-run with --crf 37).
+- Beep at end of every focus session. crf 35 → 1 h file ≈ 90 MB (must be < 99 MB (GitHub hard limit 100 MiB); if bigger re-run with --crf 37).
 
 ## Music
 - Epidemic Sound only, lo-fi / chill, NO vocals, dreamy, laid back, ~60–85 bpm (owner likes Purrple Cat / Chill Hub style).
