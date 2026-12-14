@@ -32,7 +32,8 @@ svg{display:block}
   <!-- window -->
   <g clip-path="url(#win)">
     <rect x="1120" y="110" width="660" height="520" fill="url(#sky)"/>
-    <g id="bokehs" filter="url(#bokeh)" opacity=".85"></g>
+    <g id="skyline"></g>
+    <g id="bokehs" filter="url(#bokeh)" opacity=".7"></g>
     <rect x="1120" y="470" width="660" height="160" fill="#0c0a0c" opacity=".55"/>
     <g id="rain" stroke="#b9c7dd" stroke-width="1.6" opacity=".35"></g>
   </g>
@@ -78,7 +79,7 @@ svg{display:block}
   <!-- woman -->
   <g id="woman">
     <path d="M1200 700 C1180 610 1200 520 1270 500 C1350 480 1400 540 1400 610 L1405 760 L1190 760 Z" fill="url(#sweater)"/>
-    <path d="M1235 560 C1180 600 1130 650 1090 688 L1110 700 C1160 670 1220 640 1265 600Z" fill="#d9ccb5"/>
+    <path d="M1235 560 C1180 600 1130 650 1090 688 L1110 700 C1160 670 1220 640 1265 600Z" fill="url(#sweater)"/>
     <g id="hands"><ellipse cx="1085" cy="694" rx="22" ry="9" fill="#e7b99a"/><rect x="1110" y="686" width="14" height="10" rx="3" fill="#d4af37"/></g>
     <rect x="1262" y="440" width="34" height="70" fill="#e2b393"/>
     <g id="head">
@@ -134,6 +135,60 @@ const QP=new URLSearchParams(location.search);
 window.WEATHER=QP.get('w')||'rain'; const HOURS=QP.get('h')||'1';
 // static bokeh + rain seeds
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+// ---- CITY SKYLINES ----
+const CITY=QP.get('c')||'chicago';
+const CITIES={
+ chicago:{name:'Chicago',sky:['#0f1626','#2c2536'],b:[[1135,40,80],[1178,30,115],[1212,55,140],[1272,36,105],[1312,50,190,'willis'],[1368,30,90],[1462,40,125],[1506,52,170,'hancock'],[1564,34,95],[1603,46,135],[1654,30,80],[1690,58,115],[1752,30,70]]},
+ newyork:{name:'New York',sky:['#0e1424','#33283a'],b:[[1132,34,95],[1170,44,130],[1218,30,85],[1252,58,205,'empire'],[1316,36,110],[1356,28,150],[1460,44,175,'chrysler'],[1508,36,120],[1548,52,150],[1604,30,100],[1638,46,180],[1688,40,115],[1732,40,90]]},
+ seattle:{name:'Seattle',sky:['#121b2a','#36384a'],mt:[[1131,430],[1300,300],[1400,250],[1520,310],[1769,420]],b:[[1150,38,90],[1192,30,120],[1226,46,150],[1278,34,105],[1330,14,190,'needle'],[1470,40,140],[1514,54,170],[1572,32,115],[1608,44,130],[1656,36,95],[1696,60,110]]},
+ sanfrancisco:{name:'San Francisco',sky:['#16182a','#3d2f3e'],gg:true,b:[[1135,36,80],[1175,30,105],[1210,44,190,'transamerica'],[1258,40,125],[1302,54,150],[1360,30,100],[1460,36,95],[1500,46,115]]},
+ miami:{name:'Miami',sky:['#141a36','#4a2f4a'],b:[[1140,40,120],[1184,30,150],[1218,50,175],[1272,34,130],[1310,44,160],[1358,30,110],[1462,46,185],[1512,36,140],[1552,52,165],[1608,30,120],[1642,44,150],[1690,38,105],[1732,36,130]],palms:[1170,1290,1420,1530,1660,1745]},
+ losangeles:{name:'Los Angeles',sky:['#18183a','#53344a'],mt:[[1131,440],[1230,360],[1330,395],[1440,340],[1560,380],[1660,345],[1769,410]],b:[[1210,40,110],[1254,30,150],[1288,50,175],[1342,36,130],[1466,44,120],[1514,30,95]],palms:[1150,1180,1400,1600,1640,1720]},
+ denver:{name:'Denver',sky:['#0f1a2c','#2e3346'],mt:[[1131,380],[1200,300],[1260,330],[1340,260],[1420,310],[1500,270],[1600,320],[1690,280],[1769,350]],snowcap:true,b:[[1150,36,85],[1190,30,110],[1224,46,140],[1276,34,95],[1316,50,160],[1470,40,120],[1514,54,150],[1572,32,100],[1610,44,115],[1660,40,85]]},
+ boston:{name:'Boston',sky:['#0f1626','#2a2a3c'],b:[[1135,36,75],[1175,44,100],[1224,40,175,'pru'],[1268,30,95],[1302,56,185],[1364,30,85],[1462,40,110],[1506,48,130],[1558,32,90],[1596,44,105],[1644,36,75],[1684,30,95,'steeple'],[1722,44,80]]},
+ nashville:{name:'Nashville',sky:['#131a2c','#3a2c3c'],b:[[1140,40,85],[1184,34,110],[1222,48,135],[1276,30,95],[1310,56,180,'batman'],[1372,30,90],[1462,40,120],[1506,50,145],[1560,34,100],[1598,44,125],[1648,40,80],[1694,52,100]]},
+ austin:{name:'Austin',sky:['#141a32','#47304a'],b:[[1140,38,110],[1182,30,140],[1216,50,165],[1270,36,120],[1310,44,150],[1462,40,135],[1506,54,175],[1566,32,115],[1602,46,150],[1694,70,70,'capitol']]},
+ lasvegas:{name:'Las Vegas',sky:['#1a1438','#5a2d55'],mt:[[1131,430],[1300,385],[1480,410],[1640,380],[1769,420]],b:[[1150,44,100],[1198,30,85],[1232,52,125],[1290,36,95],[1330,12,210,'strat'],[1460,50,110],[1514,36,140],[1554,46,95],[1606,40,120],[1652,54,100],[1712,40,85]],neon:true},
+ raleigh:{name:'Raleigh',sky:['#121a2c','#31293a'],b:[[1150,36,70],[1190,30,90],[1224,44,110],[1272,34,80],[1312,48,150,'pncdome'],[1364,30,85],[1462,40,120],[1506,46,95],[1556,34,75],[1600,40,100],[1650,30,65],[1690,44,80]]},
+ neworleans:{name:'New Orleans',sky:['#151a30','#40303c'],b:[[1140,40,95],[1184,30,120],[1218,50,150],[1272,36,105],[1312,44,130],[1360,30,80],[1462,46,140],[1512,36,100],[1552,40,60,'cathedral'],[1600,44,85],[1650,36,70],[1690,50,90]]},
+ charleston:{name:'Charleston',sky:['#141b30','#3c3140'],b:[[1140,60,45],[1204,40,60],[1250,20,120,'steeple'],[1276,70,50],[1350,40,40],[1462,50,55],[1516,18,135,'steeple'],[1540,64,48],[1610,44,62],[1660,20,105,'steeple'],[1686,80,45]]},
+};
+const C=CITIES[CITY]||CITIES.chicago;
+const SWEATERS={cream:['#e9dcc6','#8a7c68'],pink:['#f2c4ce','#9c6f78'],sage:['#c9d3bf','#6f7a66'],navy:['#4a5672','#1c2232'],camel:['#d2a679','#7d5a38'],black:['#46404a','#18151a']};
+{const sw=SWEATERS[QP.get('s')||'cream']||SWEATERS.cream;const st=document.querySelectorAll('#sweater stop');st[0].setAttribute('stop-color',sw[0]);st[1].setAttribute('stop-color',sw[1]);}
+{const st=document.querySelectorAll('#sky stop');st[0].setAttribute('stop-color',C.sky[0]);st[1].setAttribute('stop-color',C.sky[1]);}
+(function(){
+ const BASE=482, F='#090a12', SL=$('skyline'); let h='';
+ if(C.mt){ h+=`<polygon fill="#161a29" points="${C.mt.map(p=>p.join(',')).join(' ')} 1769,${BASE} 1131,${BASE}"/>`;
+   if(C.snowcap) C.mt.forEach((p,i)=>{if(i>0&&i<C.mt.length-1&&p[1]<300) h+=`<polygon fill="#3a4258" opacity=".8" points="${p[0]-22},${p[1]+18} ${p[0]},${p[1]} ${p[0]+22},${p[1]+18}"/>`;}); }
+ if(C.gg){ // golden gate on the right pane
+   h+=`<g fill="#2a1512" stroke="#2a1512"><rect x="1520" y="300" width="12" height="190"/><rect x="1690" y="300" width="12" height="190"/>
+   <rect x="1510" y="410" width="260" height="8"/></g><path d="M1460 412 Q1490 380 1526 302 Q1611 420 1696 302 Q1730 380 1769 395" fill="none" stroke="#3a1d18" stroke-width="3"/>`;}
+ C.b.forEach(([x,w,ht,t])=>{
+  if(t&&x<1450) x=1480+((x-1130)%220);
+  ht=Math.round(ht*1.3); const y=BASE-ht;
+  if(t==='needle'){h+=`<polygon fill="${F}" points="${x},${BASE} ${x+5},${y+40} ${x+9},${y+40} ${x+14},${BASE}"/><ellipse cx="${x+7}" cy="${y+38}" rx="26" ry="7" fill="${F}"/><rect x="${x+5}" y="${y+12}" width="4" height="26" fill="${F}"/><line x1="${x+7}" y1="${y+12}" x2="${x+7}" y2="${y-15}" stroke="${F}" stroke-width="2"/><ellipse cx="${x+7}" cy="${y+38}" rx="22" ry="2" fill="#ffd38a" opacity=".55"/>`;return;}
+  if(t==='transamerica'){h+=`<polygon fill="${F}" points="${x},${BASE} ${x+w/2},${y} ${x+w},${BASE}"/>`;return;}
+  if(t==='strat'){h+=`<rect x="${x+3}" y="${y+30}" width="6" height="${ht-30}" fill="${F}"/><ellipse cx="${x+6}" cy="${y+30}" rx="16" ry="9" fill="${F}"/><line x1="${x+6}" y1="${y+22}" x2="${x+6}" y2="${y-20}" stroke="${F}" stroke-width="2"/><ellipse cx="${x+6}" cy="${y+30}" rx="14" ry="2" fill="#ff6fb4" opacity=".6"/>`;return;}
+  if(t==='hancock'){h+=`<polygon fill="${F}" points="${x},${BASE} ${x+6},${y} ${x+w-6},${y} ${x+w},${BASE}"/><line x1="${x+14}" y1="${y}" x2="${x+14}" y2="${y-38}" stroke="${F}" stroke-width="2"/><line x1="${x+w-14}" y1="${y}" x2="${x+w-14}" y2="${y-38}" stroke="${F}" stroke-width="2"/>`;}
+  else if(t==='steeple'){h+=`<rect x="${x}" y="${y+40}" width="${w}" height="${ht-40}" fill="${F}"/><polygon fill="${F}" points="${x-2},${y+40} ${x+w/2},${y} ${x+w+2},${y+40}"/>`;return;}
+  else if(t==='capitol'){h+=`<rect x="${x}" y="${y+40}" width="${w}" height="${ht-40}" fill="${F}"/><path d="M${x+15} ${y+42} A20 26 0 0 1 ${x+w-15} ${y+42}Z" fill="${F}"/><rect x="${x+w/2-3}" y="${y+2}" width="6" height="16" fill="${F}"/>`;return;}
+  else if(t==='cathedral'){h+=`<rect x="${x}" y="${y+20}" width="${w}" height="${ht-20}" fill="${F}"/>`;[x+4,x+w/2-4,x+w-12].forEach(sx=>{h+=`<rect x="${sx}" y="${y-5}" width="8" height="30" fill="${F}"/><polygon fill="${F}" points="${sx-1},${y-5} ${sx+4},${y-35} ${sx+9},${y-5}"/>`});return;}
+  else h+=`<rect x="${x}" y="${y}" width="${w}" height="${ht}" fill="${F}"/>`;
+  if(t==='willis'){h+=`<rect x="${x+8}" y="${y-20}" width="${w-16}" height="20" fill="${F}"/><line x1="${x+14}" y1="${y-20}" x2="${x+14}" y2="${y-55}" stroke="${F}" stroke-width="2"/><line x1="${x+w-14}" y1="${y-20}" x2="${x+w-14}" y2="${y-55}" stroke="${F}" stroke-width="2"/>`;}
+  if(t==='empire'){h+=`<rect x="${x+8}" y="${y-22}" width="${w-16}" height="22" fill="${F}"/><rect x="${x+18}" y="${y-40}" width="${w-36}" height="18" fill="${F}"/><polygon fill="${F}" points="${x+w/2-4},${y-40} ${x+w/2},${y-80} ${x+w/2+4},${y-40}"/>`;}
+  if(t==='chrysler'){h+=`<path d="M${x+6} ${y} Q${x+w/2} ${y-55} ${x+w-6} ${y}Z" fill="${F}"/><line x1="${x+w/2}" y1="${y-40}" x2="${x+w/2}" y2="${y-75}" stroke="${F}" stroke-width="2"/>`;}
+  if(t==='pru'){h+=`<line x1="${x+w/2}" y1="${y}" x2="${x+w/2}" y2="${y-30}" stroke="${F}" stroke-width="2"/>`;}
+  if(t==='batman'){h+=`<polygon fill="${F}" points="${x},${y} ${x+6},${y-45} ${x+12},${y}"/><polygon fill="${F}" points="${x+w-12},${y} ${x+w-6},${y-45} ${x+w},${y}"/>`;}
+  if(t==='pncdome'){h+=`<path d="M${x+6} ${y} A${w/2-6} 16 0 0 1 ${x+w-6} ${y}Z" fill="${F}"/>`;}
+  // lit windows
+  for(let yy=y+8;yy<BASE-6;yy+=11) for(let xx=x+4;xx<x+w-5;xx+=8){ const r=rnd(); if(r<.22) h+=`<rect x="${xx}" y="${yy}" width="3.2" height="4.2" fill="${C.neon&&r<.06?'#ff8fd0':'#ffd79a'}" opacity="${(.35+rnd()*.5).toFixed(2)}"/>`; }
+ });
+ if(C.palms) C.palms.forEach(px=>{const ph=70+rnd()*40,ty=BASE-ph;h+=`<path d="M${px} ${BASE} Q${px+6} ${BASE-ph/2} ${px+2} ${ty}" fill="none" stroke="${F}" stroke-width="4"/>`;
+   [[-30,8],[-22,-10],[0,-16],[22,-10],[30,8],[-12,14],[12,14]].forEach(([dx,dy])=>{h+=`<path d="M${px+2} ${ty} Q${px+2+dx*.5} ${ty+dy-12} ${px+2+dx} ${ty+dy}" fill="none" stroke="${F}" stroke-width="4" stroke-linecap="round"/>`});});
+ SL.innerHTML=h;
+})();
+
 const bk=$('bokehs'); const cols=['#ffcf8a','#ffb36b','#9fb8ff','#ffe2b0','#ff9f7a'];
 const bokehs=[];
 for(let i=0;i<46;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
@@ -146,7 +201,7 @@ if(WEATHER==='clear'){const g=document.createElementNS('http://www.w3.org/2000/s
 for(let i=0;i<90;i++){const l=document.createElementNS('http://www.w3.org/2000/svg','line');rain.appendChild(l);drops.push({x:1120+rnd()*700,y:rnd()*600,v:900+rnd()*500,len:18+rnd()*22,el:l});}
 const steam=$('steam'); const st=[];
 for(let i=0;i<3;i++){const p=document.createElementNS('http://www.w3.org/2000/svg','path');steam.appendChild(p);st.push(p);}
-const LINES=["Welcome.",HOURS+"-Hour Hyperfocus Session","⏱  Pomodoro 50 min focus / 10 min rest","☕  Get comfortable.","🎧  Turn on sound."];
+const LINES=["Welcome to "+C.name+".",HOURS+"-Hour Hyperfocus Session","⏱  Pomodoro 50 min focus / 10 min rest","☕  Get comfortable.","🎧  Turn on sound."];
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
 // TIMELINE for the sample: intro 0-7, countdown 7-10, work 10-20
 window.MODE='intro';

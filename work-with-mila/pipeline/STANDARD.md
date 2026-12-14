@@ -9,8 +9,15 @@ Owner approved fully automatic daily publishing — no per-video approval needed
 - Weekly 3-hour video (3×50 focus, 2×10 breaks) — Sundays. NOT automated yet: GitHub raw files must be <100 MB and a 3 h file is ~300 MB+. On Sundays make the 1-hour video instead until a large-file host exists.
 - Keep 3 days scheduled ahead in Metricool (today+1 … today+3). Each run fills only missing days.
 
+## Variety — every video must look different (YouTube punishes identical uploads)
+Each video = a new US city seen through Mila's window + weather + sweater colour + thumbnail word + hook + fresh music.
+- City (`--city`): chicago (IL), newyork (NY), seattle (WA), sanfrancisco (CA), miami (FL), losangeles (CA), denver (CO), boston (MA), nashville (TN), austin (TX), lasvegas (NV), raleigh (NC), neworleans (LA), charleston (SC). Never repeat a city within 10 days; go through all 14 before repeating.
+- Weather must fit the city & season: snow only for chicago/newyork/denver/boston (Dec–Mar, sometimes seattle/nashville/raleigh); miami/losangeles/lasvegas/austin/sanfrancisco never snow (clear or rain); seattle mostly rain.
+- Sweater (`--sweater`): cream, pink, sage, navy, camel, black — never the same 2 days in a row.
+- The intro types "Welcome to <City>." automatically.
+
 ## Video (gen.py)
-`python3 gen.py --out DIR --hours 1 --weather rain|snow|clear --word "HYPERFOCUS" --music MUSICDIR --sfx sfx`
+`python3 gen.py --out DIR --hours 1 --city CITY --weather rain|snow|clear --sweater COLOR --word "HYPERFOCUS" --music MUSICDIR --sfx sfx`
 - Scene: drawn Mila (blonde bun, cream sweater) at a dark desk, brass lamp, candle, steaming mug, window with city bokeh, golden border collie asleep on a bed. Brand mark "work with Mila" bottom right.
 - Weather rotates so videos are not identical: Dec–Feb mostly snow + rain, some clear; other months rain + clear. Never the same weather 3 days in a row.
 - Intro: blurred scene, typewriter lines with real MacBook typing sound, 3-2-1 gold ring, chime.
@@ -27,7 +34,9 @@ Owner approved fully automatic daily publishing — no per-video approval needed
 One word only, thin spaced caps, cream, centered (Paul style). Rotate: HYPERFOCUS (most often), DEEP FOCUS, FLOW STATE, FOCUS MODE, LOCK IN. Small 50:00 timer badge top-right. Nothing else on it.
 
 ## Title — formula
-`Hyperfocus | <HOOK> | <N> Hour Pomodoro (50/10) | <Music tag>`
+`Hyperfocus | <HOOK> | <N> Hour in <City> (50/10) | <Music tag>`
+Example: `Hyperfocus | Stop Scrolling. Start Working. | 1 Hour in Chicago (50/10) | Snowy Night Lofi`.
+Hooks may use the city ("LOCK IN AFTER DARK in New York", "Rainy Night in Seattle. Lock In.").
 Music tag rotates: Rainy Lofi / Snowy Night Lofi / Lofi Focus Music / Chill Lofi Beats / Night Lofi.
 Hook bank (rotate, never repeat within 14 days; mix Title Case and ALL CAPS like Work With Paul):
 1. LOCK IN for 1 Hour. Mila's Got the Timer.
@@ -49,7 +58,7 @@ New hooks in the same spirit are allowed.
 
 ## Description template (English)
 ```
-{N} hour of calm, distraction-free Work & Study With Me — {weather phrase} outside, a warm lamp, lo-fi focus music and a 50/10 Pomodoro timer. Mila's golden border collie is sleeping right next to you.
+{N} hour of calm, distraction-free Work & Study With Me in {City}, {State} — {weather phrase} over the city outside, a warm lamp, lo-fi focus music and a 50/10 Pomodoro timer. Mila's golden border collie is sleeping right next to you.
 
 No vocals. No distractions. Just deep focus.
 
@@ -79,10 +88,10 @@ Subscribe to Work With Mila for new Work With Me & Study With Me sessions, Pomod
 #workwithme #studywithme #deepwork #focusmusic #pomodoro
 ```
 Weather phrase: rain → "rain on the window"; snow → "snow falling"; clear → "a quiet starry night".
-YouTube tags: work with me, study with me, deep work, pomodoro 50/10, focus music, lofi, study music, hyperfocus, work with mila.
+YouTube tags: <city> study with me, <city> lofi, work with me, study with me, deep work, pomodoro 50/10, focus music, lofi, study music, hyperfocus, work with mila.
 youtubeData: type video, privacy public, madeForKids false, category EDUCATION, isAiGeneratedContent false (hand-coded animation, human-composed music).
 
 ## Hosting
 Files go to branch `mila-media` of FulltimeMasha/career-glitch-media (orphan branch, force-pushed). Metricool copies media to its own storage at scheduling time, so right after createScheduledPost succeeds force-push the branch back to a single README-only orphan commit →
 `https://raw.githubusercontent.com/FulltimeMasha/career-glitch-media/mila-media/<date>/video.mp4` and `.../thumb.jpg`.
-Never touch `main` history. Pipeline code lives in `main:work-with-mila/pipeline/`. Log every scheduled video in `main:work-with-mila/log.md` (date, title, hook #, word, weather, track ids).
+Never touch `main` history. Pipeline code lives in `main:work-with-mila/pipeline/`. Log every scheduled video in `main:work-with-mila/log.md` (date, title, hook #, word, city, weather, sweater, track titles, Metricool id).

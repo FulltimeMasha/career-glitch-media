@@ -15,6 +15,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--out', required=True); ap.add_argument('--hours', type=int, default=1)
 ap.add_argument('--weather', default='rain'); ap.add_argument('--word', default='HYPERFOCUS')
 ap.add_argument('--music', required=True); ap.add_argument('--sfx', required=True)
+ap.add_argument('--city', default='chicago'); ap.add_argument('--sweater', default='cream')
 ap.add_argument('--fonts', default=None); ap.add_argument('--crf', type=int, default=35)
 a = ap.parse_args()
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,7 +30,7 @@ def sh(c): subprocess.run(c, shell=True, check=True)
 os.makedirs(os.path.join(W, 'scene'), exist_ok=True)
 shutil.copy(os.path.join(HERE, 'scene.html'), os.path.join(W, 'scene', 'scene.html'))
 if not os.path.exists(os.path.join(W, 'fonts')): shutil.copytree(FONTS, os.path.join(W, 'fonts'))
-URL = 'file://' + os.path.join(W, 'scene', 'scene.html') + f'?w={a.weather}&h={N}'
+URL = 'file://' + os.path.join(W, 'scene', 'scene.html') + f'?w={a.weather}&h={N}&c={a.city}&s={a.sweater}'
 
 # ---------- 1. frames ----------
 def shot(pg, path): pg.screenshot(path=path, type='jpeg', quality=92)
@@ -135,7 +136,8 @@ if a.weather == 'rain':
     r = wav_read(f'{W}/rain10.wav'); r = np.pad(r, (0, max(0, n-len(r))))[:n]
     out += r/np.abs(r).max()*0.035*np.clip(np.arange(n)/SR/3, 0, 1)
 ty = wav_read(f'{W}/typing_m.wav'); ty /= np.abs(ty).max()
-LINES = ['Welcome.', f'{N}-Hour Hyperfocus Session', '⏱  Pomodoro 50 min focus / 10 min rest', '☕  Get comfortable.', '🎧  Turn on sound.']
+CITY_NAMES = {'chicago':'Chicago','newyork':'New York','seattle':'Seattle','sanfrancisco':'San Francisco','miami':'Miami','losangeles':'Los Angeles','denver':'Denver','boston':'Boston','nashville':'Nashville','austin':'Austin','lasvegas':'Las Vegas','raleigh':'Raleigh','neworleans':'New Orleans','charleston':'Charleston'}
+LINES = [f'Welcome to {CITY_NAMES.get(a.city, "Chicago")}.', f'{N}-Hour Hyperfocus Session', '⏱  Pomodoro 50 min focus / 10 min rest', '☕  Get comfortable.', '🎧  Turn on sound.']
 pos = int(.3*SR)
 for st0, s in zip([0.4, 1.5, 2.7, 4.1, 5.2], LINES):
     Lx = int(len(s)/22*SR); i = int(st0*SR)
