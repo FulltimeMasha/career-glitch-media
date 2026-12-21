@@ -34,3 +34,8 @@ Run every Monday. Produce the 7 Shorts (Mon–Sun) and 2 long videos (Wed, Sat) 
 - Mark rows `done (<file>)` in the plan and commit.
 - On the last Monday of a plan, also write next month's plan in `plan/` with the same structure (rotate playlists: Mon Morning, Tue Brain Break, Wed Screen Reset, Thu Wiggle, Fri Brain Break, Sat Wiggle, Sun Bedtime; long Wed/Sat; add seasonal/holiday themes).
 - Send Masha a short summary in Russian: what was scheduled, any problems.
+
+## English-learning episodes (test week Dec 21–27, 2026)
+- Engine `pipeline/lesson.js` (appended after `episode.js` when the episode has `engine='lesson'`): kinds hook, story, word (object + word said twice), yourturn (2-s repeat pause), chant, count, game (question + pause), answer, checklist, praise, reward, nowgo. Objects drawn in code (`obj()`), word chips at top, gray→color fix for the colors episode.
+- Scripts: `pipeline/eps_2026w52_english.py`; run with `BAD_EPS=eps_2026w52_english`. ElevenLabs returns word timestamps for Shorts (`voice_fetch.py`); long takes fall back to faster-whisper. `queue2.sh` renders + mixes.
+- Plan: `plan/english-test-week.md`.

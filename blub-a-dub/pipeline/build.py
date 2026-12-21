@@ -14,7 +14,7 @@ SR = 44100
 EPS = importlib.import_module(os.environ.get('BAD_EPS', 'eps_2026w51')).EPISODES
 NUM = {str(i): w for i, w in enumerate('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split())}
 WNUM = {v: k for k, v in NUM.items()}
-GAP = dict(hook=0.15, story=0.45, safety=0.5, demo=1.6, countdown=0.0, round=0.5, praise=0.6, rest=1.0, lesson=1.0, checklist=1.0, reward=1.0, recap=0.6, nowgo=2.5)
+GAP = dict(word=0.9, yourturn=2.4, chant=0.8, count=0.8, game=2.4, answer=0.8, hook=0.15, story=0.45, safety=0.5, demo=1.6, countdown=0.0, round=0.5, praise=0.6, rest=1.0, lesson=1.0, checklist=1.0, reward=1.0, recap=0.6, nowgo=2.5)
 
 def strip_tags(s): return re.sub(r'\[[^\]]*\]\s*', '', s)
 def tts_text(ep):
@@ -95,7 +95,8 @@ def align(ep, words):
         i = j
     return stoks, matched / max(1, n)
 
-def build_timeline(ep, stoks, voice, scale=1.0, extra_rest=0.0):
+STRETCH = ('word', 'yourturn', 'game', 'praise', 'story', 'chant', 'answer', 'count')
+def build_timeline(ep, stoks, voice, scale=1.0, extra_rest=0.0, extra_gap=0.0):
     segs = ep['segs']; L = len(voice) / SR
     by = [[t for t in stoks if t['seg'] == i] for i in range(len(segs))]
     vs = [b[0]['s'] for b in by]; ve = [b[-1]['e'] for b in by]
@@ -131,9 +132,11 @@ def build_timeline(ep, stoks, voice, scale=1.0, extra_rest=0.0):
             T += c1 - c0
         g = sg.get('gap', GAP.get(sg['k'], 0.5))
         if sg['k'] == 'rest': g += extra_rest
+        if sg['k'] in STRETCH: g += extra_gap
+        o['p0'] = round(T, 3)
         T += g
         o['t1'] = round(T, 3); o['ev'] = evv; o['evt'] = evt
-        for key in ('cap', 'move', 'n', 'label', 'easy', 'color', 'items', 'lines', 'vis', 'today', 'nocount', 'swap', 'wake'):
+        for key in ('cap', 'move', 'n', 'label', 'easy', 'color', 'items', 'lines', 'vis', 'today', 'nocount', 'swap', 'wake', 'word', 'obj', 'choices', 'ans', 'num', 'nums'):
             if key in sg: o[key] = sg[key]
         out.append(o)
     return out, chunks, T
@@ -159,6 +162,10 @@ def cmd_align(id_, mp3):
     nrest = sum(1 for s in ep['segs'] if s['k'] == 'rest')
     if T < target - 1 and nrest:
         er = min(8.0, (target - T) / nrest); segs, chunks, T = build_timeline(ep, stoks, voice, sc, er)
+    if ep.get('minDur') and T < ep['minDur']:
+        ns = sum(1 for s_ in ep['segs'] if s_['k'] in STRETCH)
+        eg = min(2.0, (ep['minDur'] - T) / max(1, ns)); segs, chunks, T = build_timeline(ep, stoks, voice, sc, 0.0, eg)
+        print(f'stretched gaps +{eg:.2f}s on {ns} segs')
     dur = round(T + 0.3, 2)
     print(f'cad scale {sc:.2f}  duration {dur:.1f}s')
     # place voice
@@ -183,10 +190,12 @@ def cmd_align(id_, mp3):
         if sg['k'] in ('checklist', 'reward', 'recap', 'nowgo'): cur = NR + 1
         o['block'] = cur
         if sg.get('wake'): wake[sg['wake']] = o['t0']
-    EP = dict(id=id_, fmt=ep['fmt'], host=ep['host'], theme=ep['theme'], prop=ep['prop'], hookMove=ep.get('hookMove'), dur=dur,
+    EP = dict(id=id_, fmt=ep['fmt'], host=ep['host'], theme=ep['theme'], prop=ep.get('prop'), hookMove=ep.get('hookMove'), dur=dur,
               title=ep['title'], hookPill=ep['hookPill'], sticker=ep['sticker'], blocks=NR + 2, wake=wake,
               thumb=ep.get('thumb', ep['title']), thumbB=ep.get('thumbB', ep['title']), thumbPill=ep.get('thumbPill', ep['hookPill']),
               env=[round(float(v), 2) for v in env], segs=segs)
+    for kk in ('words', 'fix', 'hookObj', 'cover', 'coverB', 'engine'):
+        if kk in ep: EP[kk] = ep[kk]
     if ep.get('wake'):
         for k in ep['wake']: EP['wake'].setdefault(k, 1e9)
     json.dump(EP, open(os.path.join(wd, 'ep.json'), 'w'))
@@ -196,6 +205,7 @@ def cmd_align(id_, mp3):
 def write_html(id_, EP, cover=False):
     base = open(os.path.join(HERE, 'scene.html')).read()
     code = 'window.EP=' + json.dumps(EP) + ';\n' + open(os.path.join(HERE, 'episode.js')).read()
+    if EP.get('engine') == 'lesson': code += '\n' + open(os.path.join(HERE, 'lesson.js')).read()
     if EP['fmt'] == 'long' and not cover: code += '\n' + open(os.path.join(HERE, 'horiz_patch.js')).read()
     html = base.replace('</script></body>', '</script><script>\n' + code + '\n</script></body>')
     name = f'ep-{id_}{"-cover" if cover else ""}.html'
@@ -229,6 +239,14 @@ def cmd_mix(id_, music_path, video_path):
         if k == 'checklist':
             for e in o['ev']: put('check', e, 0.6 * soft)
         if k == 'praise': put('shimmer', o['t0'], 0.35 * soft)
+        if k == 'word' and o['ev']: put('shimmer', o['ev'][0] - 0.05, 0.22)
+        if k == 'yourturn': put('chime', o['p0'] + 0.05, 0.25)
+        if k == 'game':
+            put('chime', o['p0'] + 0.05, 0.25)
+            for j in range(1, 3): put('tick', o['p0'] + j * 0.8, 0.2)
+        if k == 'answer' and o['ev']: put('check', o['ev'][0], 0.5); put('shimmer', o['ev'][0], 0.3)
+        if k == 'count':
+            for e in o['ev']: put('tick', e, 0.35)
         if k == 'reward': put('shimmer', o['t0'], 0.6 * soft); put('check', o['t0'], 0.5 * soft)
         if i == 1 or k in ('checklist', 'nowgo') or o.get('swap'):
             if not (night and k == 'nowgo'): put('whoosh', o['t0'] - 0.5, 0.45 * soft)
