@@ -186,7 +186,7 @@ short('s112', None,
   words=['ball', 'car', 'teddy'],
   yt_title="What's in the Box? Toy Words 🎁",
   learned='3 toy words in English: ball, car and teddy bear',
-  nowgo='show us your favorite toy and say its name',
+  nowgo='find your favorite toy and say its name',
   tags=['toys for kids', 'toy names', 'english for kids', 'surprise box', 'preschool learning'],
   hashtags=['#learnenglishforkids', '#toysforkids'] + HT[1:],
   segs=[
