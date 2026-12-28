@@ -205,7 +205,7 @@ def cmd_align(id_, mp3):
 def write_html(id_, EP, cover=False):
     base = open(os.path.join(HERE, 'scene.html')).read()
     code = 'window.EP=' + json.dumps(EP) + ';\n' + open(os.path.join(HERE, 'episode.js')).read()
-    if EP.get('engine') == 'lesson': code += '\n' + open(os.path.join(HERE, 'lesson.js')).read()
+    if EP.get('engine') == 'lesson': code += '\n' + open(os.path.join(HERE, 'lesson.js')).read() + '\n' + open(os.path.join(HERE, 'lesson2.js')).read()
     if EP['fmt'] == 'long' and not cover: code += '\n' + open(os.path.join(HERE, 'horiz_patch.js')).read()
     html = base.replace('</script></body>', '</script><script>\n' + code + '\n</script></body>')
     name = f'ep-{id_}{"-cover" if cover else ""}.html'

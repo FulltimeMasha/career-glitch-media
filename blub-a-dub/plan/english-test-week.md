@@ -24,3 +24,21 @@ Rules for every video:
 | Sun Dec 27 16:00 | Short | Weather | Sunny, Rainy, Snowy! ☀️ | sunny, rainy, snowy | Cherepusha can't pick what to wear — what's the weather? | Is it SNOWY? | look out the window: what's the weather? | sun + cloud + "SUNNY?" | done (s107-sunny-rainy-snowy-weather.mp4) |
 
 Ids: `s101…s107` Shorts, `l101…l102` long (media `media/<id>-<slug>.mp4`, covers `covers/<id>-<slug>.jpg`, long A/B `-a.jpg`/`-b.jpg`).
+
+## Week 2 of the English test — Dec 28, 2026 – Jan 3, 2027
+
+The weekly run fired again on Dec 28 with the English-test instructions, and nothing else was scheduled for this week, so the test continues for a second week with new topics (week 3 exercise rows in `2026-12_2027-01.md` are marked as replaced). Same rules and structure as above. Scripts: `pipeline/eps_2027w01_english.py`; new drawn objects in `pipeline/lesson2.js`; render queue `pipeline/queue3.sh`.
+
+| Date | Type | Topic | Title | Words (3–5) | Funny problem (hook) | Game | Now go… | Cover | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| Mon Dec 28 16:00 | Short | Shapes | Circle, Square, Triangle! Learn Shapes 🔺 | circle, square, triangle | Krabik's ball is square — it won't roll! | Which shape can roll? | find a circle in your room | triangle + "TRIANGLE" | todo |
+| Tue Dec 29 16:00 | Short | More colors | Green, Orange, Purple! More Colors 🌈 | green, orange, purple | Bulya's rainbow lost three colors | Where is something PURPLE? | find something green at home | grapes + "PURPLE" | todo |
+| Wed Dec 30 16:00 | Short | Family | Mom, Dad, Baby! Family Words 💕 | mom, dad, baby | Three fish swim to Osmi — who is who? | Where is the BABY? | give mom or dad a big hug | fish family + "MOM!" | todo |
+| Wed Dec 30 10:00 | Long | Numbers 6–10 | Count to 10 with Osmi! 🐙 | six, seven, eight, nine, ten | Ten starfish want to play — Osmi can only count to five | How many starfish? / Where is EIGHT? | count 10 steps around your room | 10 starfish + "COUNT TO 10!" | todo |
+| Thu Dec 31 16:00 | Short | Clothes | Hat, Shoes, Coat! Get Dressed 🧢 | hat, shoes, coat | Cherepusha put her shoes on her head! | What goes on your HEAD? | put on your shoes | hat + "HAT!" | todo |
+| Fri Jan 1 16:00 | Short | Toys | What's in the Box? Toy Words 🎁 | ball, car, teddy | A New Year present — what's inside? | Where is the CAR? | find your favorite toy, say its name | gift + "WHAT?" | todo |
+| Sat Jan 2 16:00 | Short | Sea animals | Fish, Crab, Octopus! Sea Animals 🐙 | fish, crab, octopus | Cherepusha's friends are hiding | Who has 8 ARMS? | swim like a fish, walk like a crab | octopus + "OCTOPUS" | todo |
+| Sat Jan 2 10:00 | Long | Fruits | Fruit Party! Learn Fruits with Bulya 🍎 | apple, banana, orange, grapes | The party basket is empty | Which one is the ORANGE? / What is YELLOW? | find a fruit in your kitchen, say its name | full basket + "FRUIT PARTY!" | todo |
+| Sun Jan 3 16:00 | Short | Bedtime | Moon, Star, Bed! Goodnight Words 🌙 | moon, star, bed | Cherepusha can't sleep | Where is the MOON? | say "goodnight, moon" at the window | moon + "MOON" | todo |
+
+Ids: `s108…s114` Shorts, `l103…l104` long.
